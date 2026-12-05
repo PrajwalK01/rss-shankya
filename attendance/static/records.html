@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF6B00">
+<title>Swarajya · Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Exo+2:wght@300;400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    Swarajya
+    <span>RSS Attendance System</span>
+  </div>
+  <a href="/">Sankya</a>
+  <a href="/admin">Manage</a>
+  <a href="/records" class="active">Records</a>
+</nav>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-title">Records</div>
+    <div class="hero-sub">Saved Sankya History</div>
+    <div class="hero-line"><span>Swarajya</span></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <label>From
+      <input type="date" id="from">
+    </label>
+    <label>To
+      <input type="date" id="to">
+    </label>
+    <div class="filter-btns">
+      <button id="show" type="button" class="btn-primary">Show</button>
+      <button id="clear" type="button" class="btn-ghost">Latest</button>
+    </div>
+  </div>
+
+  <p id="info"></p>
+  <div id="list"></div>
+</main>
+
+<script src="/static/records.js"></script>
+</body>
+</html>

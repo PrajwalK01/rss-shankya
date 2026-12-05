@@ -1,0 +1,141 @@
+const $ = s => document.querySelector(s);
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let places = [];
+const newRow = () => ({ type: "", place: "", t: "", b: "" });
+let rows = [newRow()];
+
+const num = v => Math.max(0, parseInt(v, 10) || 0);
+const dayOf = iso => DAYS[new Date(iso + "T00:00:00").getDay()];
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = iso => iso.split("-").reverse().join("-");
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opt });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Something went wrong");
+  return d;
+}
+
+function say(text, ok) {
+  const m = $("#msg");
+  m.textContent = text;
+  m.className = ok ? "ok" : "err";
+}
+
+/* ----- text for copy ----- */
+function buildText(date, entries) {
+  const lines = [`${fmtDate(date)} (${dayOf(date)})`, ""];
+  entries.forEach(e => lines.push(`${e.name} T ${e.taruna} + B ${e.balaka} = ${e.total}`));
+  const tt = entries.reduce((s, e) => s + e.taruna, 0);
+  const tb = entries.reduce((s, e) => s + e.balaka, 0);
+  lines.push("", `Total Taruna: ${tt}`, `Total Balaka: ${tb}`, `Grand Total: ${tt + tb}`);
+  return lines.join("\n");
+}
+
+function currentEntries() {
+  return rows.filter(r => r.place).map(r => {
+    const p = places.find(x => x.id === r.place);
+    const t = num(r.t), b = num(r.b);
+    return { place_id: r.place, name: p ? p.name : "?", taruna: t, balaka: b, total: t + b };
+  });
+}
+
+function refreshTotals() {
+  const es = currentEntries();
+  const tt = es.reduce((s, e) => s + e.taruna, 0), tb = es.reduce((s, e) => s + e.balaka, 0);
+  $("#tt").textContent = tt;
+  $("#tb").textContent = tb;
+  $("#gt").textContent = tt + tb;
+  $("#preview").value = es.length ? buildText($("#date").value, es) : "";
+  document.querySelectorAll(".row").forEach((el, i) => {
+    const totEl = el.querySelector(".tot-box");
+    if (totEl) totEl.textContent = num(rows[i].t) + num(rows[i].b);
+  });
+}
+
+/* ----- rows ----- */
+function render() {
+  const box = $("#rows"); box.innerHTML = "";
+  rows.forEach((r, i) => {
+    const taken = rows.filter((_, j) => j !== i).map(x => x.place);
+    const el = document.createElement("div"); el.className = "row";
+    const list = places.filter(p => p.type === r.type);
+    el.innerHTML = `
+      <div class="types">
+        <button type="button" data-type="Shakha" class="${r.type === "Shakha" ? "on" : ""}">Shakha</button>
+        <button type="button" data-type="Vasathi" class="${r.type === "Vasathi" ? "on" : ""}">Vasathi</button>
+      </div>
+      <select aria-label="Select name" ${r.type ? "" : "disabled"} style="margin-bottom:10px">
+        <option value="">${r.type ? "Select " + r.type : "Choose Shakha or Vasathi first"}</option>
+        ${list.map(p => `<option value="${p.id}" ${taken.includes(p.id) ? "disabled" : ""} ${p.id === r.place ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+      </select>
+      <div class="row-nums">
+        <div>
+          <label>Taruna</label>
+          <input class="num" data-k="t" inputmode="numeric" value="${r.t}" placeholder="0">
+        </div>
+        <div>
+          <label>Balaka</label>
+          <input class="num" data-k="b" inputmode="numeric" value="${r.b}" placeholder="0">
+        </div>
+        <div>
+          <label>Total</label>
+          <div class="tot-box">0</div>
+        </div>
+        <button class="btn-danger" type="button" aria-label="Remove row" title="Remove">✕</button>
+      </div>`;
+
+    el.querySelectorAll(".types button").forEach(b => b.onclick = () => {
+      if (r.type !== b.dataset.type) { r.type = b.dataset.type; r.place = ""; render(); }
+    });
+    el.querySelector("select").onchange = e => { r.place = e.target.value; render(); };
+    el.querySelectorAll(".num").forEach(inp => inp.oninput = () => {
+      inp.value = inp.value.replace(/\D/g, "");
+      r[inp.dataset.k] = inp.value; refreshTotals();
+    });
+    el.querySelector(".btn-danger").onclick = () => {
+      rows.splice(i, 1);
+      if (!rows.length) rows.push(newRow());
+      render();
+    };
+    box.appendChild(el);
+  });
+  refreshTotals();
+}
+
+/* ----- places ----- */
+async function loadPlaces() {
+  places = await api("/api/places");
+  render();
+}
+
+/* ----- copy ----- */
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); say("Copied to clipboard", true); }
+  catch { $("#preview").select(); document.execCommand("copy"); say("Copied", true); }
+}
+
+/* ----- actions ----- */
+$("#addRow").onclick = () => { rows.push(newRow()); render(); };
+$("#date").onchange = () => { $("#day").textContent = dayOf($("#date").value); refreshTotals(); };
+$("#copy").onclick = () => { const t = $("#preview").value; t ? copy(t) : say("Select a Shakha / Vasathi first", false); };
+
+$("#submit").onclick = async () => {
+  const es = currentEntries();
+  if (!es.length) return say("Select at least one Shakha / Vasathi", false);
+  try {
+    await api("/api/attendance", {
+      method: "POST",
+      body: JSON.stringify({
+        date: $("#date").value,
+        entries: es.map(e => ({ place_id: e.place_id, taruna: e.taruna, balaka: e.balaka }))
+      })
+    });
+    say("✓ Saved for " + fmtDate($("#date").value) + " (" + dayOf($("#date").value) + ")", true);
+  } catch (e) { say(e.message, false); }
+};
+
+$("#date").value = todayISO();
+$("#day").textContent = dayOf($("#date").value);
+loadPlaces();
