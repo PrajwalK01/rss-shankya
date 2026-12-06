@@ -28,10 +28,10 @@ async function load() {
       items.forEach(p => {
         const li = document.createElement("li");
         li.innerHTML = `
-          <span>
+          <div class="place-left">
             <span class="place-name">${p.name}</span>
             <span class="place-id">${p.id}</span>
-          </span>
+          </div>
           <button class="btn-danger" aria-label="Delete ${p.name}" title="Delete">✕</button>`;
         li.querySelector(".btn-danger").onclick = async () => {
           if (!confirm(`Delete "${p.name}"?`)) return;

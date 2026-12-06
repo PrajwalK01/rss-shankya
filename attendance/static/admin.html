@@ -10,14 +10,15 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-
 <nav class="nav">
   <div class="nav-brand">Swarajya<span>RSS Attendance System</span></div>
   <a href="/">Sankya</a>
-  <a href="/admin" class="active">Manage</a>
   <a href="/records">Records</a>
+  <a href="https://kshetra-five.vercel.app/" target="_blank" rel="noopener" class="nav-map-link" title="Open Map">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Map
+  </a>
 </nav>
-
 <main>
   <div class="hero">
     <div class="hero-eyebrow">Rashtriya Swayamsevak Sangh</div>
@@ -51,7 +52,7 @@
   <div class="section-title">Shakha</div>
   <ul id="Shakha" class="place-list"></ul>
 </main>
-
+<script src="/static/auth.js"></script>
 <script src="/static/admin.js"></script>
 <script src="/static/keepalive.js"></script>
 </body>

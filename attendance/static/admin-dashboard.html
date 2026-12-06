@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF6200">
+<title>Swarajya · Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Bebas+Neue&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-brand">Swarajya<span>RSS Attendance System</span></div>
+  <a href="/">Sankya</a>
+  <a href="/records">Records</a>
+  <a href="https://kshetra-five.vercel.app/" target="_blank" rel="noopener" class="nav-map-link" title="Open Map">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Map
+  </a>
+</nav>
+<main>
+  <div class="hero">
+    <div class="hero-eyebrow">Rashtriya Swayamsevak Sangh</div>
+    <div class="hero-title">Admin Dashboard</div>
+    <div class="hero-sub">User Management &amp; System Control</div>
+    <div class="hero-rule"><div class="hero-rule-gem"></div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><label>Total Users</label><b id="totalUsers">—</b></div>
+    <div class="stat-card"><label>Total Records</label><b id="totalRecords">—</b></div>
+  </div>
+
+  <div class="addbox">
+    <span class="addbox-label">Create New User</span>
+    <div class="admin-create-grid">
+      <input id="newName"     placeholder="Full name"            autocomplete="off">
+      <input id="newPhone"    placeholder="Phone number"         type="tel">
+      <input id="newUsername" placeholder="Username"             autocomplete="off" spellcheck="false" autocapitalize="none">
+      <div class="pw-wrap">
+        <input id="newPassword" placeholder="Password (min 8)"  type="password" autocomplete="new-password">
+        <button type="button" class="pw-toggle" id="createPwToggle" aria-label="Show password">
+          <span id="createPwEye">&#128065;</span>
+        </button>
+      </div>
+    </div>
+    <button id="createUserBtn" type="button" class="btn-primary">Create User</button>
+    <p id="createMsg" role="status"></p>
+  </div>
+
+  <div class="section-title">Registered Users</div>
+  <div id="usersList"></div>
+</main>
+<script src="/static/auth.js"></script>
+<script src="/static/admin-dashboard.js"></script>
+<script src="/static/keepalive.js"></script>
+</body>
+</html>

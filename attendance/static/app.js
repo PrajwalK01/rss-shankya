@@ -12,7 +12,11 @@ const fmtDate = iso => iso.split("-").reverse().join("-");
 
 /* ── API ─────────────────────────────────────────── */
 async function api(url, opt = {}) {
-  const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opt });
+  const r = await fetch(url, {
+    credentials: "same-origin",   // send httpOnly auth cookie
+    headers: { "Content-Type": "application/json" },
+    ...opt,
+  });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || "Something went wrong");
   return d;
@@ -142,12 +146,14 @@ function render() {
   refreshTotals();
 }
 
-/* ── Load places ─────────────────────────────────── */
+/* ── Load places — public, no auth needed ────────── */
 async function loadPlaces() {
   try {
-    places = await api("/api/places");
+    const r = await fetch("/api/places", { credentials: "same-origin" });
+    if (!r.ok) throw new Error("Could not load");
+    places = await r.json();
   } catch(e) {
-    say("Could not load places: " + e.message, false);
+    say("Could not load Shakha/Vasathi list: " + e.message, false);
     places = [];
   }
   render();
@@ -204,6 +210,14 @@ $("#share").onclick   = () => {
 };
 
 $("#submit").onclick = async () => {
+  // Block submit if not logged in
+  if (!window.AUTH || !window.AUTH.user) {
+    say("Please login to submit attendance", false);
+    // Scroll msg into view on mobile
+    $("#msg").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
   const es  = currentEntries();
   if (!es.length) return say("Select at least one Shakha / Vasathi", false);
 
@@ -219,17 +233,17 @@ $("#submit").onclick = async () => {
       })
     });
 
-    const dateLabel = `${fmtDate($("#date").value)} (${dayOf($("#date").value)})`;
+    const dateLabel  = `${fmtDate($("#date").value)} (${dayOf($("#date").value)})`;
     const grandTotal = es.reduce((s, e) => s + e.total, 0);
+    const submitter  = window.AUTH && window.AUTH.user ? window.AUTH.user.username : "";
 
-    // 1. Inline msg
     say(`Saved — ${dateLabel}`, true);
 
-    // 2. Big toast
     showToast(`
       <div class="toast-icon">✓</div>
       <div class="toast-title">Attendance Saved</div>
       <div class="toast-detail">${dateLabel}</div>
+      ${submitter ? `<div class="toast-detail" style="font-size:.7rem;opacity:.7">by ${submitter}</div>` : ""}
       <div class="toast-total">Grand Total <strong>${grandTotal}</strong></div>
     `);
 

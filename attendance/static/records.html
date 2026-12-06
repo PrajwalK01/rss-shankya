@@ -10,14 +10,15 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-
 <nav class="nav">
   <div class="nav-brand">Swarajya<span>RSS Attendance System</span></div>
   <a href="/">Sankya</a>
-  <a href="/admin">Manage</a>
   <a href="/records" class="active">Records</a>
+  <a href="https://kshetra-five.vercel.app/" target="_blank" rel="noopener" class="nav-map-link" title="Open Map">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Map
+  </a>
 </nav>
-
 <main>
   <div class="hero">
     <div class="hero-eyebrow">Rashtriya Swayamsevak Sangh</div>
@@ -30,15 +31,19 @@
     <label>From<input type="date" id="from"></label>
     <label>To<input type="date" id="to"></label>
     <div class="filter-btns">
-      <button id="show" type="button" class="btn-primary">Show</button>
-      <button id="clear" type="button" class="btn-ghost">Latest</button>
+      <button id="show"        type="button" class="btn-primary">Show</button>
+      <button id="clear"       type="button" class="btn-ghost">Latest</button>
+      <button id="downloadCsv" type="button" class="btn-csv" title="Download CSV">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        CSV
+      </button>
     </div>
   </div>
 
   <p id="info"></p>
   <div id="list"></div>
 </main>
-
+<script src="/static/auth.js"></script>
 <script src="/static/records.js"></script>
 <script src="/static/keepalive.js"></script>
 </body>
