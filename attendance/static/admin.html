@@ -3,45 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FF6B00">
+<meta name="theme-color" content="#FF6200">
 <title>Swarajya · Manage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Exo+2:wght@300;400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Bebas+Neue&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
 <nav class="nav">
-  <div class="nav-brand">
-    Swarajya
-    <span>RSS Attendance System</span>
-  </div>
+  <div class="nav-brand">Swarajya<span>RSS Attendance System</span></div>
   <a href="/">Sankya</a>
   <a href="/admin" class="active">Manage</a>
   <a href="/records">Records</a>
 </nav>
 
 <main>
-  <!-- Hero -->
   <div class="hero">
+    <div class="hero-eyebrow">Rashtriya Swayamsevak Sangh</div>
     <div class="hero-title">Manage</div>
     <div class="hero-sub">Shakha &amp; Vasathi Dashboard</div>
-    <div class="hero-line"><span>Swarajya</span></div>
+    <div class="hero-rule"><div class="hero-rule-gem"></div></div>
   </div>
 
-  <!-- Stats -->
   <div class="stats">
-    <div class="stat-card">
-      <label>Total Vasathi</label>
-      <b id="cVasathi">0</b>
-    </div>
-    <div class="stat-card">
-      <label>Total Shakha</label>
-      <b id="cShakha">0</b>
-    </div>
+    <div class="stat-card"><label>Total Vasathi</label><b id="cVasathi">0</b></div>
+    <div class="stat-card"><label>Total Shakha</label><b id="cShakha">0</b></div>
   </div>
 
-  <!-- Add form -->
   <div class="addbox">
     <span class="addbox-label">Add New Location</span>
     <div class="addbox-row">
@@ -56,15 +45,14 @@
     <p id="msg" role="status"></p>
   </div>
 
-  <!-- Vasathi list -->
   <div class="section-title">Vasathi</div>
   <ul id="Vasathi" class="place-list"></ul>
 
-  <!-- Shakha list -->
   <div class="section-title">Shakha</div>
   <ul id="Shakha" class="place-list"></ul>
 </main>
 
 <script src="/static/admin.js"></script>
+<script src="/static/keepalive.js"></script>
 </body>
 </html>

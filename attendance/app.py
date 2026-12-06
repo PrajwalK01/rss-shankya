@@ -189,6 +189,12 @@ def records():
     return send_from_directory("static", "records.html")
 
 
+@app.get("/ping")
+def ping():
+    """Keep-alive endpoint — called every 3 min by the frontend so Render free tier never idles."""
+    return jsonify(ok=True)
+
+
 # ---------------- Vasathi and Shakha lists ----------------
 @app.get("/api/places")
 def list_places():

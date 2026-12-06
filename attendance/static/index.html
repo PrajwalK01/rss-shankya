@@ -3,63 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FF6B00">
-<title>Swarajya · Attendance</title>
+<meta name="theme-color" content="#FF6200">
+<title>Swarajya · Sankya</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Exo+2:wght@300;400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Bebas+Neue&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
 <nav class="nav">
-  <div class="nav-brand">
-    Swarajya
-    <span>RSS Attendance System</span>
-  </div>
+  <div class="nav-brand">Swarajya<span>RSS Attendance System</span></div>
   <a href="/" class="active">Sankya</a>
   <a href="/admin">Manage</a>
   <a href="/records">Records</a>
 </nav>
 
 <main>
-  <!-- Hero -->
   <div class="hero">
+    <div class="hero-eyebrow">Rashtriya Swayamsevak Sangh</div>
     <div class="hero-title">Mark Attendance</div>
     <div class="hero-sub">Shakha &amp; Vasathi Sankya</div>
-    <div class="hero-line"><span>Swarajya</span></div>
+    <div class="hero-rule"><div class="hero-rule-gem"></div></div>
   </div>
 
-  <!-- Date bar -->
   <div class="datebar">
     <input type="date" id="date" aria-label="Attendance date">
     <span id="day"></span>
   </div>
 
-  <!-- Rows container -->
   <div id="rows"></div>
   <button class="btn-addrow" id="addRow" type="button">+ Add Shakha / Vasathi</button>
 
-  <!-- Totals -->
   <div class="totals-strip">
-    <div class="stat-card">
-      <label>Total Taruna</label>
-      <b id="tt">0</b>
-    </div>
-    <div class="stat-card">
-      <label>Total Balaka</label>
-      <b id="tb">0</b>
-    </div>
-    <div class="stat-card grand">
-      <label>Grand Total</label>
-      <b id="gt">0</b>
-    </div>
+    <div class="stat-card"><label>Total Taruna</label><b id="tt">0</b></div>
+    <div class="stat-card"><label>Total Balaka</label><b id="tb">0</b></div>
+    <div class="stat-card grand"><label>Grand Total</label><b id="gt">0</b></div>
   </div>
 
-  <!-- Preview -->
   <div class="section-title">Summary Preview</div>
   <textarea id="preview" readonly rows="8" placeholder="Fill in entries above to see the summary…"></textarea>
 
-  <!-- Actions -->
   <div class="actions">
     <button id="copy" type="button" class="btn-ghost">Copy Text</button>
     <button id="submit" type="button" class="btn-success">Submit</button>
@@ -68,5 +51,6 @@
 </main>
 
 <script src="/static/app.js"></script>
+<script src="/static/keepalive.js"></script>
 </body>
 </html>
