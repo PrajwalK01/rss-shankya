@@ -912,3 +912,40 @@ tfoot td:nth-child(n+3){text-align:right;}
   .btn-success:hover{transform:translateY(-1px);}
   .row:hover{border-left-color:var(--s1);}
 }
+
+/* ═══════════════════════════════════════════════════════
+   SHARE BUTTON
+════════════════════════════════════════════════════════ */
+.btn-share {
+  background: linear-gradient(110deg, #25D366 0%, #128C7E 100%); /* WhatsApp green */
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  box-shadow: 0 4px 14px rgba(37,211,102,.3);
+  position: relative;
+  overflow: hidden;
+}
+.btn-share:hover { filter: brightness(1.1); border: none; color: #fff; }
+.btn-share:active { opacity: .8; }
+/* shimmer sweep */
+.btn-share::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 55%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transform: skewX(-20deg);
+  animation: btnShimmer 3.5s ease-in-out 1s infinite;
+}
+
+/* ── Record card action row ── */
+.rec-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.rec-actions button { flex: 1; min-height: 44px; }
+
+/* ── Main page actions (3 buttons) ── */
+.actions button { flex: 1; }

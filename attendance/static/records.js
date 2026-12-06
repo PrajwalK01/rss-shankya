@@ -55,18 +55,51 @@ function card(h) {
   const wrap = el("div", undefined, "tbl");
   wrap.appendChild(tbl);
 
-  const copyBtn = el("button", "Copy text", "btn-ghost");
+  const copyBtn = el("button", "Copy", "btn-ghost");
   copyBtn.type = "button";
   copyBtn.onclick = async () => {
     try {
       await navigator.clipboard.writeText(buildText(h));
       copyBtn.textContent = "✓ Copied";
-      setTimeout(() => copyBtn.textContent = "Copy text", 2000);
-    } catch { copyBtn.textContent = "Copy failed"; }
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
+    } catch {
+      copyBtn.textContent = "Copy failed";
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
+    }
   };
 
+  const shareBtn = el("button", "Share", "btn-share");
+  shareBtn.type = "button";
+  shareBtn.onclick = async () => {
+    const text  = buildText(h);
+    const title = `Swarajya Sankya — ${fmtDate(h.date)} (${h.day})`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+      } catch (e) {
+        if (e.name !== "AbortError") {
+          shareBtn.textContent = "Failed";
+          setTimeout(() => { shareBtn.textContent = "Share"; }, 2000);
+        }
+      }
+    } else {
+      // Desktop fallback — copy
+      try {
+        await navigator.clipboard.writeText(text);
+        shareBtn.textContent = "✓ Copied";
+        setTimeout(() => { shareBtn.textContent = "Share"; }, 2000);
+      } catch {
+        shareBtn.textContent = "Copy failed";
+        setTimeout(() => { shareBtn.textContent = "Share"; }, 2000);
+      }
+    }
+  };
+
+  const recActions = el("div", undefined, "rec-actions");
+  recActions.append(copyBtn, shareBtn);
+
   const body = el("div", undefined, "rec-body");
-  body.append(wrap, copyBtn);
+  body.append(wrap, recActions);
   details.append(summary, body);
   return details;
 }

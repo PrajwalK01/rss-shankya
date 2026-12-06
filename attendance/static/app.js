@@ -164,6 +164,23 @@ async function copy(text) {
   }
 }
 
+/* ── Share (native sheet on mobile, copy fallback) ── */
+async function share(text, title) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: title || "Swarajya Sankya", text });
+      say("Shared", true);
+    } catch (e) {
+      // user cancelled — no error needed
+      if (e.name !== "AbortError") say("Share failed", false);
+    }
+  } else {
+    // Desktop: no native share — copy instead
+    await copy(text);
+    say("Copied to clipboard (share not supported on this device)", true);
+  }
+}
+
 /* ── Reset form after successful save ───────────── */
 function resetForm() {
   rows = [newRow()];
@@ -178,6 +195,12 @@ $("#date").onchange   = () => { $("#day").textContent = dayOf($("#date").value);
 $("#copy").onclick    = () => {
   const t = $("#preview").value;
   t ? copy(t) : say("Fill in at least one entry first", false);
+};
+$("#share").onclick   = () => {
+  const t = $("#preview").value;
+  if (!t) return say("Fill in at least one entry first", false);
+  const dateLabel = `${fmtDate($("#date").value)} (${dayOf($("#date").value)})`;
+  share(t, `Swarajya Sankya — ${dateLabel}`);
 };
 
 $("#submit").onclick = async () => {
