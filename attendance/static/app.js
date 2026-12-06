@@ -4,12 +4,13 @@ let places = [];
 const newRow = () => ({ type: "", place: "", t: "", b: "" });
 let rows = [newRow()];
 
-const num = v => Math.max(0, parseInt(v, 10) || 0);
+const num   = v => Math.max(0, parseInt(v, 10) || 0);
 const dayOf = iso => DAYS[new Date(iso + "T00:00:00").getDay()];
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc   = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtDate = iso => iso.split("-").reverse().join("-");
 
+/* ── API ─────────────────────────────────────────── */
 async function api(url, opt = {}) {
   const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opt });
   const d = await r.json();
@@ -17,19 +18,52 @@ async function api(url, opt = {}) {
   return d;
 }
 
+/* ── Status message ──────────────────────────────── */
+let _msgTimer;
 function say(text, ok) {
   const m = $("#msg");
+  clearTimeout(_msgTimer);
   m.textContent = text;
   m.className = ok ? "ok" : "err";
+  // auto-clear success after 6 s
+  if (ok) _msgTimer = setTimeout(() => { m.textContent = ""; m.className = ""; }, 6000);
 }
 
-/* ----- text for copy ----- */
+/* ── Toast (big centered overlay after save) ─────── */
+function showToast(html) {
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    document.body.appendChild(t);
+  }
+  t.innerHTML = html;
+  t.className = "toast toast-in";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = "toast toast-out"; }, 3200);
+}
+
+/* ── Button loading state ────────────────────────── */
+function setLoading(btn, loading) {
+  if (loading) {
+    btn.dataset.orig = btn.textContent;
+    btn.textContent  = "Saving…";
+    btn.disabled     = true;
+    btn.style.opacity = ".65";
+  } else {
+    btn.textContent  = btn.dataset.orig || btn.textContent;
+    btn.disabled     = false;
+    btn.style.opacity = "";
+  }
+}
+
+/* ── Build copy text ─────────────────────────────── */
 function buildText(date, entries) {
   const lines = [`${fmtDate(date)} (${dayOf(date)})`, ""];
-  entries.forEach(e => lines.push(`${e.name} T ${e.taruna} + B ${e.balaka} = ${e.total}`));
+  entries.forEach(e => lines.push(`${e.name}  T ${e.taruna}  B ${e.balaka}  = ${e.total}`));
   const tt = entries.reduce((s, e) => s + e.taruna, 0);
   const tb = entries.reduce((s, e) => s + e.balaka, 0);
-  lines.push("", `Total Taruna: ${tt}`, `Total Balaka: ${tb}`, `Grand Total: ${tt + tb}`);
+  lines.push("", `Total Taruna : ${tt}`, `Total Balaka : ${tb}`, `Grand Total  : ${tt + tb}`);
   return lines.join("\n");
 }
 
@@ -43,45 +77,48 @@ function currentEntries() {
 
 function refreshTotals() {
   const es = currentEntries();
-  const tt = es.reduce((s, e) => s + e.taruna, 0), tb = es.reduce((s, e) => s + e.balaka, 0);
+  const tt = es.reduce((s, e) => s + e.taruna, 0);
+  const tb = es.reduce((s, e) => s + e.balaka, 0);
   $("#tt").textContent = tt;
   $("#tb").textContent = tb;
   $("#gt").textContent = tt + tb;
-  $("#preview").value = es.length ? buildText($("#date").value, es) : "";
+  $("#preview").value  = es.length ? buildText($("#date").value, es) : "";
   document.querySelectorAll(".row").forEach((el, i) => {
-    const totEl = el.querySelector(".tot-box");
-    if (totEl) totEl.textContent = num(rows[i].t) + num(rows[i].b);
+    const box = el.querySelector(".tot-box");
+    if (box) box.textContent = num(rows[i].t) + num(rows[i].b);
   });
 }
 
-/* ----- rows ----- */
+/* ── Render rows ─────────────────────────────────── */
 function render() {
-  const box = $("#rows"); box.innerHTML = "";
+  const box = $("#rows");
+  box.innerHTML = "";
   rows.forEach((r, i) => {
     const taken = rows.filter((_, j) => j !== i).map(x => x.place);
-    const el = document.createElement("div"); el.className = "row";
-    const list = places.filter(p => p.type === r.type);
+    const el    = document.createElement("div");
+    el.className = "row";
+    const list  = places.filter(p => p.type === r.type);
     el.innerHTML = `
       <div class="types">
-        <button type="button" data-type="Shakha" class="${r.type === "Shakha" ? "on" : ""}">Shakha</button>
-        <button type="button" data-type="Vasathi" class="${r.type === "Vasathi" ? "on" : ""}">Vasathi</button>
+        <button type="button" data-type="Shakha"  class="${r.type==="Shakha"  ? "on" : ""}">Shakha</button>
+        <button type="button" data-type="Vasathi" class="${r.type==="Vasathi" ? "on" : ""}">Vasathi</button>
       </div>
       <select aria-label="Select name" ${r.type ? "" : "disabled"} style="margin-bottom:10px">
         <option value="">${r.type ? "Select " + r.type : "Choose Shakha or Vasathi first"}</option>
-        ${list.map(p => `<option value="${p.id}" ${taken.includes(p.id) ? "disabled" : ""} ${p.id === r.place ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+        ${list.map(p => `<option value="${p.id}"
+          ${taken.includes(p.id) ? "disabled" : ""}
+          ${p.id === r.place    ? "selected" : ""}
+          >${esc(p.name)}</option>`).join("")}
       </select>
       <div class="row-nums">
-        <div>
-          <label>Taruna</label>
+        <div><label>Taruna</label>
           <input class="num" data-k="t" inputmode="numeric" value="${r.t}" placeholder="0">
         </div>
-        <div>
-          <label>Balaka</label>
+        <div><label>Balaka</label>
           <input class="num" data-k="b" inputmode="numeric" value="${r.b}" placeholder="0">
         </div>
-        <div>
-          <label>Total</label>
-          <div class="tot-box">0</div>
+        <div><label>Total</label>
+          <div class="tot-box">${num(r.t)+num(r.b)}</div>
         </div>
         <button class="btn-danger" type="button" aria-label="Remove row" title="Remove">✕</button>
       </div>`;
@@ -92,7 +129,8 @@ function render() {
     el.querySelector("select").onchange = e => { r.place = e.target.value; render(); };
     el.querySelectorAll(".num").forEach(inp => inp.oninput = () => {
       inp.value = inp.value.replace(/\D/g, "");
-      r[inp.dataset.k] = inp.value; refreshTotals();
+      r[inp.dataset.k] = inp.value;
+      refreshTotals();
     });
     el.querySelector(".btn-danger").onclick = () => {
       rows.splice(i, 1);
@@ -104,38 +142,85 @@ function render() {
   refreshTotals();
 }
 
-/* ----- places ----- */
+/* ── Load places ─────────────────────────────────── */
 async function loadPlaces() {
-  places = await api("/api/places");
+  try {
+    places = await api("/api/places");
+  } catch(e) {
+    say("Could not load places: " + e.message, false);
+    places = [];
+  }
   render();
 }
 
-/* ----- copy ----- */
+/* ── Copy ────────────────────────────────────────── */
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); say("Copied to clipboard", true); }
-  catch { $("#preview").select(); document.execCommand("copy"); say("Copied", true); }
+  try {
+    await navigator.clipboard.writeText(text);
+    say("Copied to clipboard", true);
+  } catch {
+    try { $("#preview").select(); document.execCommand("copy"); say("Copied", true); }
+    catch { say("Copy failed — please copy manually", false); }
+  }
 }
 
-/* ----- actions ----- */
-$("#addRow").onclick = () => { rows.push(newRow()); render(); };
-$("#date").onchange = () => { $("#day").textContent = dayOf($("#date").value); refreshTotals(); };
-$("#copy").onclick = () => { const t = $("#preview").value; t ? copy(t) : say("Select a Shakha / Vasathi first", false); };
+/* ── Reset form after successful save ───────────── */
+function resetForm() {
+  rows = [newRow()];
+  render();
+  $("#preview").value = "";
+  // keep the date so user can submit another entry for same day
+}
+
+/* ── Wire up events ──────────────────────────────── */
+$("#addRow").onclick  = () => { rows.push(newRow()); render(); };
+$("#date").onchange   = () => { $("#day").textContent = dayOf($("#date").value); refreshTotals(); };
+$("#copy").onclick    = () => {
+  const t = $("#preview").value;
+  t ? copy(t) : say("Fill in at least one entry first", false);
+};
 
 $("#submit").onclick = async () => {
-  const es = currentEntries();
+  const es  = currentEntries();
   if (!es.length) return say("Select at least one Shakha / Vasathi", false);
+
+  const btn = $("#submit");
+  setLoading(btn, true);
+
   try {
     await api("/api/attendance", {
       method: "POST",
       body: JSON.stringify({
-        date: $("#date").value,
+        date:    $("#date").value,
         entries: es.map(e => ({ place_id: e.place_id, taruna: e.taruna, balaka: e.balaka }))
       })
     });
-    say("✓ Saved for " + fmtDate($("#date").value) + " (" + dayOf($("#date").value) + ")", true);
-  } catch (e) { say(e.message, false); }
+
+    const dateLabel = `${fmtDate($("#date").value)} (${dayOf($("#date").value)})`;
+    const grandTotal = es.reduce((s, e) => s + e.total, 0);
+
+    // 1. Inline msg
+    say(`Saved — ${dateLabel}`, true);
+
+    // 2. Big toast
+    showToast(`
+      <div class="toast-icon">✓</div>
+      <div class="toast-title">Attendance Saved</div>
+      <div class="toast-detail">${dateLabel}</div>
+      <div class="toast-total">Grand Total <strong>${grandTotal}</strong></div>
+    `);
+
+    // 3. Reset form so it's clear the save worked
+    resetForm();
+
+  } catch (e) {
+    say(e.message, false);
+  } finally {
+    setLoading(btn, false);
+  }
 };
 
-$("#date").value = todayISO();
-$("#day").textContent = dayOf($("#date").value);
+/* ── Init ────────────────────────────────────────── */
+$("#date").value          = todayISO();
+$("#day").textContent     = dayOf($("#date").value);
 loadPlaces();
